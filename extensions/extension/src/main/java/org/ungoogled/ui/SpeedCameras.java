@@ -357,6 +357,7 @@ public final class SpeedCameras {
                 previous = null;
             }
             listening = want;
+            Voice.listening(Voice.CAMERAS, want);
         } catch (Throwable t) {
             android.util.Log.w("UA", "speed cameras: location", t);
         }
@@ -447,7 +448,7 @@ public final class SpeedCameras {
             if (result[0] <= 50) alerted.put(cam.id, now);
         }
         android.util.Log.i("UA", "camera ahead: " + label(best) + ", " + Math.round(bestDistance) + " m");
-        Chime.camera();
+        Chime.camera(Voice.camera(best, bestDistance, speed));
         Context c = Shapes.appContext();
         if (c != null) Toast.makeText(c, emoji(best.kind) + " " + label(best) + " ahead", Toast.LENGTH_LONG).show();
     }

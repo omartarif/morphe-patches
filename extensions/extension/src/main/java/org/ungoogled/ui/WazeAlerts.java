@@ -509,6 +509,7 @@ public final class WazeAlerts {
                 previous = null;
             }
             listening = want;
+            Voice.listening(Voice.WAZE, want);
         } catch (Throwable t) {
             android.util.Log.w("UA", "waze alerts: location", t);
         }
@@ -592,7 +593,7 @@ public final class WazeAlerts {
         if (alerted.size() > 200) alerted.values().removeIf(t -> now - t > 10 * 60 * 1000L);
         alerted.put(best.id, now);
         android.util.Log.i("UA", "waze alert ahead: " + label(best) + ", " + Math.round(bestDistance) + " m");
-        Chime.alert();
+        Chime.alert(Voice.waze(best.type, best.kind, best.title, bestDistance, speed));
         Context c = Shapes.appContext();
         if (c != null) Toast.makeText(c, KIND_EMOJI[best.kind] + " " + label(best), Toast.LENGTH_LONG).show();
     }

@@ -34,7 +34,7 @@ private val wazeVisibilityPatch = resourcePatch(description = "Lets Maps find Wa
 val wazeAlertsPatch = bytecodePatch(
     name = "Waze alerts",
     description = "Shows the alerts a Waze on the same phone is tracking -- police to begin with, and any of " +
-        "crashes, hazards, traffic jams, closures and speed cameras -- as pins on the map, with a chime and a " +
+        "crashes, hazards, traffic jams, closures and speed cameras -- as pins on the map, with a chime, a voice and a " +
         "note as one comes up ahead. Off until turned on in Waze & external data source. Waze has to be patched with Share " +
         "alerts with Maps, signed in and open; in the background is enough.",
     default = true,
@@ -43,7 +43,7 @@ val wazeAlertsPatch = bytecodePatch(
     // The settings are read at every Activity (Shapes.wrap), which also registers the receiver; guidance
     // start and end come from the navigation camera hook. The pins are drawn as Maps' personal places
     // (mapMarkersPatch).
-    dependsOn(sharedExtensionPatch, activityContextHookPatch, navigationCameraHookPatch, wazeFeaturesRowPatch, mapMarkersPatch, navigationMuteHookPatch, wazeVisibilityPatch)
+    dependsOn(sharedExtensionPatch, activityContextHookPatch, navigationCameraHookPatch, wazeFeaturesRowPatch, mapMarkersPatch, navigationMuteHookPatch, wazeVisibilityPatch, alertVoicePatch)
 
     execute {
         markPatched("wazeAlertsPatched")

@@ -505,6 +505,28 @@ public final class CustomizationActivity extends Activity {
             body.addView(chimeRow);
         }
 
+        if (Shapes.speedCamerasPatched() || Shapes.wazeAlertsPatched()) {
+            // For a camera or a Waze alert ahead: a chime, a voice or both. Each choice is played; read live, so no restart.
+            Runnable unsaid = () -> runOnUiThread(() -> Toast.makeText(this,
+                    "This phone's text-to-speech has no voice for it", Toast.LENGTH_LONG).show());
+            LinearLayout soundRow = rowBase("Alert sound", Voice.SOUND_LABELS[Voice.sound(this)]);
+            TextView soundSub = (TextView) ((LinearLayout) soundRow.getChildAt(0)).getChildAt(1);
+            soundRow.setOnClickListener(v -> choose("Alert sound", Voice.SOUND_LABELS, Voice.sound(this), which -> {
+                Voice.setSound(this, which);
+                soundSub.setText(Voice.SOUND_LABELS[which]);
+                Chime.sample(unsaid);
+            }));
+            body.addView(soundRow);
+            LinearLayout languageRow = rowBase("Voice language", Voice.LANGUAGE_LABELS[Voice.language(this)]);
+            TextView languageSub = (TextView) ((LinearLayout) languageRow.getChildAt(0)).getChildAt(1);
+            languageRow.setOnClickListener(v -> choose("Voice language", Voice.LANGUAGE_LABELS, Voice.language(this), which -> {
+                Voice.setLanguage(this, which);
+                languageSub.setText(Voice.LANGUAGE_LABELS[which]);
+                Chime.sample(unsaid);
+            }));
+            body.addView(languageRow);
+        }
+
         if (Shapes.speedCamerasPatched()) {
             Switch cams = new Switch(this);
             cams.setChecked(SpeedCameras.enabled(this));
@@ -595,7 +617,7 @@ public final class CustomizationActivity extends Activity {
             Switch wazeChime = new Switch(this);
             wazeChime.setChecked(WazeAlerts.chime(this));
             wazeChime.setEnabled(waze.isChecked());
-            body.addView(toggleRow("Chime for a Waze alert ahead", null, wazeChime));
+            body.addView(toggleRow("Chime for a Waze alert ahead", "Or a voice, as chosen in Alert sound", wazeChime));
             LinearLayout startRow = startWazeRow(body);
             // all read live, so no restart
             waze.setOnCheckedChangeListener((CompoundButton b, boolean on) -> {

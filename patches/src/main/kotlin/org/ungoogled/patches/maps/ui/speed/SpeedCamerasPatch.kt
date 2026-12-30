@@ -11,7 +11,7 @@ import org.ungoogled.patches.shared.Constants.COMPATIBILITY_MAPS
 @Suppress("unused")
 val speedCamerasPatch = bytecodePatch(
     name = "Speed cameras",
-    description = "Chimes and shows a note when a speed or red light camera is coming up ahead, and puts the " +
+    description = "Chimes, says what it is and shows a note when a speed or red light camera is coming up ahead, and puts the " +
         "cameras on the map, from OpenStreetMap. Off until turned on in Waze & external data source, a row on the account " +
         "sheet, because it downloads the cameras near you from an OpenStreetMap server -- an area you choose there, " +
         "about 25 to 175 km across.",
@@ -20,7 +20,7 @@ val speedCamerasPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_MAPS)
     // The settings are read at every Activity (Shapes.wrap) and guidance start and end come from the
     // navigation camera hook. The pins are drawn as Maps' personal places (mapMarkersPatch).
-    dependsOn(sharedExtensionPatch, activityContextHookPatch, navigationCameraHookPatch, wazeFeaturesRowPatch, mapMarkersPatch, navigationMuteHookPatch)
+    dependsOn(sharedExtensionPatch, activityContextHookPatch, navigationCameraHookPatch, wazeFeaturesRowPatch, mapMarkersPatch, navigationMuteHookPatch, alertVoicePatch)
 
     execute {
         markPatched("speedCamerasPatched")
