@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-30T20:48:55",
-  "description": "## 1.0.0 (2026-12-30)\n\n### New Features\n\n* Says the camera or Waze alert ahead out loud in Google Maps, in English or Greek, after bearinmind's chime or instead of it",
-  "download_url": "https://raw.githubusercontent.com/omartarif/morphe-patches/main/dist/voice-alerts-1.0.0.mpp",
+  "created_at": "2026-12-31T09:25:22",
+  "description": "## 1.1.0 (2026-12-31)\n\n### New Features\n\n* The voice is about as loud as it can be without distortion, instead of as quiet as the phone's text-to-speech makes it. New setting: **Voice volume** (Normal, Loud, Loudest)",
+  "download_url": "https://raw.githubusercontent.com/omartarif/morphe-patches/main/dist/voice-alerts-1.1.0.mpp",
   "signature_download_url": "",
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

@@ -12,7 +12,7 @@ import android.widget.Toast;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
-/** Two rows at the top of bearinmind's Waze &amp; external data source page: Alert sound and Voice language. */
+/** Rows at the top of bearinmind's Waze &amp; external data source page: Alert sound, Voice volume, Voice language. */
 public final class Settings {
     private Settings() {}
 
@@ -20,6 +20,7 @@ public final class Settings {
     public static void rows(Activity page, LinearLayout body) {
         try {
             add(page, body, "Alert sound", "sound", Voice.SOUND_LABELS, Voice.sound(page));
+            add(page, body, "Voice volume", "volume", Voice.VOLUME_LABELS, Voice.volume(page));
             add(page, body, "Voice language", "language", Voice.LANGUAGE_LABELS, Voice.language(page));
         } catch (Throwable t) {
             android.util.Log.w(Voice.TAG, "settings", t);

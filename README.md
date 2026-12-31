@@ -9,7 +9,7 @@ One patch, for use with Morphe. It makes the camera and Waze alerts of
 1. In Morphe Manager keep bearinmind's source and [add this one](https://morphe.software/add-source?github=omartarif/morphe-patches).
 2. Turn on Expert mode (patches of two sources can only be combined there).
 3. Patch Google Maps with his patches, including Speed cameras or Waze alerts, plus **Voice alerts** from here.
-4. In Maps: profile picture > Waze & external data source > **Alert sound** and **Voice language**.
+4. In Maps: profile picture > Waze & external data source > **Alert sound**, **Voice volume** and **Voice language**.
 
 It needs a text-to-speech engine on the phone and is silent while navigation is muted.
 

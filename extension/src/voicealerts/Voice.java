@@ -6,10 +6,12 @@ import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.AudioPlaybackConfiguration;
+import android.os.Bundle;
 import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 
+import java.io.File;
 import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -38,7 +40,12 @@ public final class Voice {
     static final int AS_MAPS = 0, ENGLISH = 1, GREEK = 2;
     static final String[] LANGUAGE_LABELS = {"Same as Maps (Greek, else English)", "English", "Ελληνικά"};
 
-    private static final long READY_MS = 5_000L, SAY_MS = 12_000L, RETRY_MS = 60_000L, IDLE_MIN = 30L;
+    /** Voice volume's choices, in order, and how loud each makes the words: dB below full scale. */
+    static final int NORMAL = 0, LOUD = 1, LOUDEST = 2;
+    static final String[] VOLUME_LABELS = {"Normal, as the phone's voice speaks", "Loud", "Loudest"};
+    private static final double[] LEVELS = {0, -13, -5};
+
+    private static final long READY_MS = 5_000L, SAY_MS = 12_000L, WRITE_MS = 4_000L, RETRY_MS = 60_000L, IDLE_MIN = 30L;
     /** His chimes take about half a second. */
     private static final long CHIME_MS = 700L;
     /** Longest wait for one of Maps' own spoken directions to finish first. */
@@ -106,6 +113,10 @@ public final class Voice {
 
     static int language(Context c) {
         return Math.max(AS_MAPS, Math.min(GREEK, prefs(c).getInt("language", AS_MAPS)));
+    }
+
+    static int volume(Context c) {
+        return Math.max(NORMAL, Math.min(LOUDEST, prefs(c).getInt("volume", LOUD)));
     }
 
     static void set(Context c, String key, int which) {
@@ -244,28 +255,9 @@ public final class Voice {
                     greek = false;
                 }
                 String text = m.text(greek, SystemClock.elapsedRealtime());
-                final String id = "voice-alert-" + ++said;
-                final CountDownLatch over = new CountDownLatch(1);
-                final boolean[] failed = {false};
-                t.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                    @Override public void onStart(String u) {}
-                    @Override public void onDone(String u) { end(u, false); }
-                    @Override public void onStop(String u, boolean interrupted) { end(u, false); }
-                    @Override public void onError(String u) { end(u, true); }
-                    @Override public void onError(String u, int code) { end(u, true); }
-
-                    private void end(String u, boolean bad) {
-                        if (!id.equals(u)) return;
-                        failed[0] = bad;
-                        over.countDown();
-                    }
-                });
-                if (t.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS) {
-                    over.await(SAY_MS, TimeUnit.MILLISECONDS);
-                    if (!failed[0]) {
-                        android.util.Log.i(TAG, text);
-                        return true;
-                    }
+                if (loudly(c, t, text) || spoken(t, text, null)) {
+                    android.util.Log.i(TAG, text);
+                    return true;
                 }
             } catch (Throwable e) {
                 android.util.Log.w(TAG, "say", e);
@@ -273,5 +265,51 @@ public final class Voice {
             close();
         }
         return false;
+    }
+
+    /** Says [text] as loud as Voice volume asks. False when it is Normal, or the engine writes nothing to raise. */
+    private static boolean loudly(Context c, TextToSpeech t, String text) {
+        int volume = volume(c);
+        if (volume == NORMAL) return false;
+        File wav = new File(c.getCacheDir(), "voice-alert.wav");
+        try {
+            Speech speech = spoken(t, text, wav) ? Speech.read(wav) : null;
+            if (speech == null) {
+                android.util.Log.i(TAG, "nothing written to make louder");
+                return false;
+            }
+            speech.raisedTo(LEVELS[volume]).play(attributes());
+            return true;
+        } catch (Throwable e) {
+            android.util.Log.w(TAG, "loudly", e);
+            return false;
+        } finally {
+            wav.delete();
+        }
+    }
+
+    /** Has the engine say [text], or write it to [wav] when there is one, and waits for it. False when it did not. */
+    private static boolean spoken(TextToSpeech t, String text, final File wav) throws InterruptedException {
+        final String id = "voice-alert-" + ++said;
+        final CountDownLatch over = new CountDownLatch(1);
+        final boolean[] failed = {false};
+        t.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override public void onStart(String u) {}
+            @Override public void onDone(String u) { end(u, false); }
+            @Override public void onStop(String u, boolean interrupted) { end(u, wav != null); }
+            @Override public void onError(String u) { end(u, true); }
+            @Override public void onError(String u, int code) { end(u, true); }
+
+            private void end(String u, boolean bad) {
+                if (!id.equals(u)) return;
+                failed[0] = bad;
+                over.countDown();
+            }
+        });
+        int asked = wav == null ? t.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
+                : t.synthesizeToFile(text, new Bundle(), wav, id);
+        if (asked != TextToSpeech.SUCCESS) return false;
+        boolean ended = over.await(wav == null ? SAY_MS : WRITE_MS, TimeUnit.MILLISECONDS);
+        return !failed[0] && (ended || wav == null);
     }
 }
